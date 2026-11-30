@@ -1,7 +1,9 @@
 import 'package:flappy_dash/widget/audio_helper.dart';
 
-class NoOpAudioHelper extends AudioHelper {
-  NoOpAudioHelper({this.failInitialization = false});
+/// No-op audio implementation for widget tests, where the native audio
+/// engine is unavailable.
+class TestAudioHelper extends AudioHelper {
+  TestAudioHelper({this.failInitialization = false});
 
   final bool failInitialization;
   bool initializationAttempted = false;
@@ -18,6 +20,9 @@ class NoOpAudioHelper extends AudioHelper {
   void playBackgroundAudio() {
     assert(initializationAttempted && !failInitialization);
   }
+
+  @override
+  void stopBackgroundAudio() {}
 
   @override
   void playScoreCollectSound() {

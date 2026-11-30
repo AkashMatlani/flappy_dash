@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'no_op_audio_helper.dart';
+import 'test_audio_helper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +27,7 @@ void main() {
     testWidgets(
       '$inputName starts and restarts a fresh game$audioCondition',
       (tester) async {
-        final audio = NoOpAudioHelper(failInitialization: audioFails);
+        final audio = TestAudioHelper(failInitialization: audioFails);
         getIt.registerSingleton<AudioHelper>(audio);
         addTearDown(getIt.reset);
         final cubit = GameCubit(getIt<AudioHelper>());
