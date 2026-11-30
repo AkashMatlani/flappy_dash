@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flappy_dash/widget/audio_helper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,8 +9,27 @@ class GameCubit extends Cubit<GameState> {
   GameCubit(this._audioHelper) : super(GameState());
 
   final AudioHelper _audioHelper;
+  bool _audioAvailable = false;
+
+  Future<void> initializeAudio() async {
+    try {
+      await _audioHelper.initialize();
+      _audioAvailable = true;
+    } catch (error, stackTrace) {
+      _audioAvailable = false;
+      developer.log(
+        'Game audio is unavailable',
+        name: 'GameCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   void startPLaying() {
-    _audioHelper.playBackgroundAudio();
+    if (_audioAvailable) {
+      _audioHelper.playBackgroundAudio();
+    }
     emit(
       state.copyWith(
         currentPlayingState: PlayingState.playing,
@@ -22,7 +43,9 @@ class GameCubit extends Cubit<GameState> {
   }
 
   void increaseScore() {
-    _audioHelper.playScoreCollectSound();
+    if (_audioAvailable) {
+      _audioHelper.playScoreCollectSound();
+    }
     emit(state.copyWith(currentScore: state.currentScore + 1));
   }
 

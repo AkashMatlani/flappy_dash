@@ -8,17 +8,21 @@ class AudioHelper {
 
   Future<void> initialize() async {
     _soLoud = SoLoud.instance;
-    if (_soLoud.isInitialized) {
-      return;
+    if (!_soLoud.isInitialized) {
+      await _soLoud.init();
     }
-    await _soLoud.init();
-    _backgroundSource = await _soLoud.loadAsset('assets/game/background.mp3');
-    _scoreSource= await _soLoud.loadAsset('assets/game/score.mp3');
+    _backgroundSource = await _soLoud.loadAsset('assets/audio/background.mp3');
+    _scoreSource = await _soLoud.loadAsset('assets/audio/score.mp3');
   }
 
-  void playBackgroundAudio()  {
-    _playingBackground =  _soLoud.play(_backgroundSource);
-    _soLoud.setProtectVoice(_playingBackground!, true);
+  void playBackgroundAudio() {
+    final current = _playingBackground;
+    if (current != null && _soLoud.getIsValidVoiceHandle(current)) {
+      return;
+    }
+    final handle = _soLoud.play(_backgroundSource);
+    _playingBackground = handle;
+    _soLoud.setProtectVoice(handle, true);
   }
 
   void stopBackgroundAudio() {
@@ -26,11 +30,13 @@ class AudioHelper {
       return;
     }
     _soLoud.fadeVolume(
-        _playingBackground!, 0.0, const Duration(microseconds: 500));
+      _playingBackground!,
+      0.0,
+      const Duration(microseconds: 500),
+    );
   }
 
-  void playScoreCollectSound(){
-    _playingBackground =  _soLoud.play(_scoreSource);
-
+  void playScoreCollectSound() {
+    _soLoud.play(_scoreSource);
   }
 }
