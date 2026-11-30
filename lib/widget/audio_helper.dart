@@ -6,13 +6,14 @@ class AudioHelper {
   SoundHandle? _playingBackground;
   late AudioSource _scoreSource;
 
-  Future<void> initalize() async {
+  Future<void> initialize() async {
     _soLoud = SoLoud.instance;
-    if (!_soLoud.isInitialized) {
-      await _soLoud.init();
+    if (_soLoud.isInitialized) {
+      return;
     }
-    _backgroundSource = await _soLoud.loadAsset('assets/audio/background.mp3');
-    _scoreSource = await _soLoud.loadAsset('assets/audio/score.mp3');
+    await _soLoud.init();
+    _backgroundSource = await _soLoud.loadAsset('assets/game/background.mp3');
+    _scoreSource= await _soLoud.loadAsset('assets/game/score.mp3');
   }
 
   void playBackgroundAudio()  {
@@ -28,7 +29,8 @@ class AudioHelper {
         _playingBackground!, 0.0, const Duration(microseconds: 500));
   }
 
-  void playScoreCollectSound() {
-    _soLoud.play(_scoreSource);
+  void playScoreCollectSound(){
+    _playingBackground =  _soLoud.play(_scoreSource);
+
   }
 }

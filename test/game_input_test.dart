@@ -6,6 +6,8 @@ import 'package:flappy_dash/component/dash.dart';
 import 'package:flappy_dash/component/flappy_dash_root_component.dart';
 import 'package:flappy_dash/component/pipe_pair.dart';
 import 'package:flappy_dash/flappy_dash_game.dart';
+import 'package:flappy_dash/service_locator.dart';
+import 'package:flappy_dash/widget/audio_helper.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +19,7 @@ void main() {
     testWidgets(
       '${useTap ? 'tap' : 'space'} starts and restarts a fresh game',
       (tester) async {
-        final cubit = GameCubit();
+        final cubit = GameCubit( getIt.get<AudioHelper>());
         final game = FlappyDashGame(cubit);
         addTearDown(cubit.close);
         await tester.pumpWidget(GameWidget(game: game));
