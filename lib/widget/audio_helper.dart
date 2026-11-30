@@ -6,7 +6,7 @@ class AudioHelper {
   SoundHandle? _playingBackground;
   late AudioSource _scoreSource;
 
-  Future<void> initalize() async {
+  Future<void> initialize() async {
     _soLoud = SoLoud.instance;
     if (_soLoud.isInitialized) {
       return;

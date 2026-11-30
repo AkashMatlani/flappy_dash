@@ -1,11 +1,14 @@
+import 'package:flappy_dash/widget/audio_helper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'game_state.dart';
 
 class GameCubit extends Cubit<GameState> {
-  GameCubit() : super(GameState());
+  GameCubit(this._audioHelper) : super(GameState());
 
+  final AudioHelper _audioHelper;
   void startPLaying() {
+    _audioHelper.playBackgroundAudio();
     emit(
       state.copyWith(
         currentPlayingState: PlayingState.playing,
@@ -19,6 +22,7 @@ class GameCubit extends Cubit<GameState> {
   }
 
   void increaseScore() {
+    _audioHelper.playScoreCollectSound();
     emit(state.copyWith(currentScore: state.currentScore + 1));
   }
 

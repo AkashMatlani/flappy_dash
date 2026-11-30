@@ -4,6 +4,8 @@ import 'package:flame/game.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:flappy_dash/bloc/game/game_cubit.dart';
 import 'package:flappy_dash/bloc/game/game_state.dart';
+import 'package:flappy_dash/service_locator.dart';
+import 'package:flappy_dash/widget/audio_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -40,7 +42,7 @@ class FlappyDashWorld extends World
   late FlappyDashRootComponent _rootComponent;
 
   @override
-  void onLoad() {
+  Future<void> onLoad() async {
     super.onLoad();
     add(
       FlameBlocProvider<GameCubit, GameState>(
@@ -48,6 +50,7 @@ class FlappyDashWorld extends World
         children: [_rootComponent = FlappyDashRootComponent()],
       ),
     );
+    await getIt<AudioHelper>().initialize();
   }
 
   void onSpaceDown() => _rootComponent.onSpaceDown();

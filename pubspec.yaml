@@ -17,6 +17,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_animate: ^4.5.2
   flutter_soloud: ^5.4.0
+  get_it: ^9.3.0
 
 dev_dependencies:
   flutter_test:
