@@ -48,7 +48,6 @@ class FlappyDashWorld extends World
         children: [_rootComponent = FlappyDashRootComponent()],
       ),
     );
-    await game.gameCubit.initializeAudio();
   }
 
   void onSpaceDown() => _rootComponent.onSpaceDown();
