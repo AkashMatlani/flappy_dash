@@ -11,6 +11,7 @@ class AudioHelper {
     if (!_soLoud.isInitialized) {
       await _soLoud.init();
     }
+
     _backgroundSource = await _soLoud.loadAsset('assets/audio/background.mp3');
     _scoreSource = await _soLoud.loadAsset('assets/audio/score.mp3');
   }
@@ -20,20 +21,22 @@ class AudioHelper {
     if (current != null && _soLoud.getIsValidVoiceHandle(current)) {
       return;
     }
-    final handle = _soLoud.play(_backgroundSource);
+
+    final handle = _soLoud.play(_backgroundSource, looping: true);
     _playingBackground = handle;
     _soLoud.setProtectVoice(handle, true);
   }
 
   void stopBackgroundAudio() {
-    if (_playingBackground == null) {
-      return;
-    }
+    final handle = _playingBackground;
+    if (handle == null) return;
+
     _soLoud.fadeVolume(
-      _playingBackground!,
+      handle,
       0.0,
-      const Duration(microseconds: 500),
+      const Duration(milliseconds: 500),
     );
+    _playingBackground = null;
   }
 
   void playScoreCollectSound() {
