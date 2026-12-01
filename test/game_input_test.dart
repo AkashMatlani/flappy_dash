@@ -17,15 +17,20 @@ import 'test_audio_helper.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
-    getIt.registerSingleton<AudioHelper>(TestAudioHelper());
-  });
-
-  for (final useTap in [true, false]) {
+  for (final (useTap, audioFails) in [
+    (true, false),
+    (false, false),
+    (true, true),
+  ]) {
+    final inputName = useTap ? 'tap' : 'space';
+    final audioCondition = audioFails ? ' when audio fails' : '';
     testWidgets(
-      '${useTap ? 'tap' : 'space'} starts and restarts a fresh game',
+      '$inputName starts and restarts a fresh game$audioCondition',
       (tester) async {
-        final cubit = GameCubit(getIt.get<AudioHelper>());
+        final audio = TestAudioHelper(failInitialization: audioFails);
+        getIt.registerSingleton<AudioHelper>(audio);
+        addTearDown(getIt.reset);
+        final cubit = GameCubit(getIt<AudioHelper>());
         final game = FlappyDashGame(cubit);
         addTearDown(cubit.close);
         await tester.pumpWidget(GameWidget(game: game));
@@ -35,6 +40,9 @@ void main() {
         });
         await tester.pump();
         game.pauseEngine();
+        // Audio must not initialize while the page is loading. It should
+        // initialize only in response to the player's first interaction.
+        expect(audio.initializationAttempted, isFalse);
 
         void input() {
           if (useTap) {
@@ -65,6 +73,7 @@ void main() {
             .single;
         final dash = root.children.whereType<Dash>().single;
         input();
+        expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
         dash.update(0.1);
         expect(dash.y, lessThan(0));
@@ -73,6 +82,7 @@ void main() {
           final oldPipes = root.children.whereType<PipePair>().toList();
           dash.position.setValues(100, 200);
           cubit.increaseScore();
+          expect(cubit.state.currentScore, 1);
           cubit.gameOver();
           input();
           expect(cubit.state.currentPlayingState, PlayingState.playing);

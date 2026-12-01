@@ -6,13 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_audio_helper.dart';
 
 void main() {
-  setUpAll(() {
-    getIt.registerSingleton<AudioHelper>(TestAudioHelper());
-  });
-
   testWidgets(
     'shows the start prompt when the app launches',
     (WidgetTester tester) async {
+      getIt.registerSingleton<AudioHelper>(TestAudioHelper());
+      addTearDown(getIt.reset);
       await tester.pumpWidget(
         const MyApp(animatePrompt: false),
       );
