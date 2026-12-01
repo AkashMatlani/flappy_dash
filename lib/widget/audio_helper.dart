@@ -31,11 +31,9 @@ class AudioHelper {
     final handle = _playingBackground;
     if (handle == null) return;
 
-    _soLoud.fadeVolume(
-      handle,
-      0.0,
-      const Duration(milliseconds: 500),
-    );
+    const fadeDuration = Duration(milliseconds: 500);
+    _soLoud.fadeVolume(handle, 0.0, fadeDuration);
+    _soLoud.scheduleStop(handle, fadeDuration);
     _playingBackground = null;
   }
 
