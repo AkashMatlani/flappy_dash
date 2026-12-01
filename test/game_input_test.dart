@@ -40,7 +40,9 @@ void main() {
         });
         await tester.pump();
         game.pauseEngine();
-        expect(audio.initializationAttempted, isTrue);
+        // Audio must not initialize while the page is loading. It should
+        // initialize only in response to the player's first interaction.
+        expect(audio.initializationAttempted, isFalse);
 
         void input() {
           if (useTap) {
@@ -71,6 +73,7 @@ void main() {
             .single;
         final dash = root.children.whereType<Dash>().single;
         input();
+        expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
         dash.update(0.1);
         expect(dash.y, lessThan(0));
