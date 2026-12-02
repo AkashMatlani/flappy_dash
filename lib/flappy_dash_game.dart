@@ -19,15 +19,17 @@ class FlappyDashGame extends FlameGame<FlappyDashWorld>
 
   final GameCubit gameCubit;
 
+  void prepareRestart() => world.prepareRestart();
+
   @override
   KeyEventResult onKeyEvent(
     KeyEvent event,
     Set<LogicalKeyboardKey> keysPressed,
   ) {
     final isKeyDown = event is KeyDownEvent;
-    final isSPace = keysPressed.contains(LogicalKeyboardKey.space);
+    final isSpace = keysPressed.contains(LogicalKeyboardKey.space);
 
-    if (isSPace && isKeyDown) {
+    if (isSpace && isKeyDown) {
       world.onSpaceDown();
       return KeyEventResult.handled;
     }
@@ -51,6 +53,8 @@ class FlappyDashWorld extends World
   }
 
   void onSpaceDown() => _rootComponent.onSpaceDown();
+
+  void prepareRestart() => _rootComponent.prepareRestart();
 
   @override
   void onTapDown(TapDownEvent event) {
