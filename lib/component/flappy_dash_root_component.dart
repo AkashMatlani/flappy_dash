@@ -24,15 +24,24 @@ class FlappyDashRootComponent extends Component
     await super.onLoad();
     add(DashParallaxBackground());
     add(_dash = Dash());
-    _generatePipes(fromX: 350);
+    _generatePipes(fromX: 350, centerFirstPipe: true);
   }
 
-  void _generatePipes({int count = 5, double fromX = 0.0}) {
-    for (int i = 0; i < count; i++) {
-      const area = 600;
-      final y = (Random().nextDouble() * area) - (area / 2);
+  void _generatePipes({
+    int count = 5,
+    double fromX = 0.0,
+    bool centerFirstPipe = false,
+  }) {
+    for (var i = 0; i < count; i++) {
+      // Keep the first obstacle aligned with the player's spawn position.
+      // Later gaps vary, but stay within a range the player can reach.
+      final y = centerFirstPipe && i == 0
+          ? 0.0
+          : (Random().nextDouble() * 300) - 150;
       add(
-        _lastPipe = PipePair(position: Vector2(fromX + (i * _pipeDistance), y)),
+        _lastPipe = PipePair(
+          position: Vector2(fromX + (i * _pipeDistance), y),
+        ),
       );
     }
   }
@@ -43,6 +52,19 @@ class FlappyDashRootComponent extends Component
     pipes.take(shouldBeRemoved).forEach((pipe) {
       pipe.removeFromParent();
     });
+  }
+
+  void _resetRound() {
+    _dash.reset();
+    removeAll(children.whereType<PipePair>().toList());
+    _generatePipes(fromX: 350, centerFirstPipe: true);
+  }
+
+  /// Resets the world when the player presses the game-over overlay button.
+  /// The next tap/Space press starts the new round.
+  void prepareRestart() {
+    _resetRound();
+    bloc.restartGame();
   }
 
   void onSpaceDown() {
@@ -57,9 +79,7 @@ class FlappyDashRootComponent extends Component
 
   void _checkToStart() {
     if (bloc.state.currentPlayingState == PlayingState.gameOver) {
-      _dash.reset();
-      removeAll(children.whereType<PipePair>().toList());
-      _generatePipes(fromX: 350);
+      _resetRound();
       bloc.reset();
     }
     if (bloc.state.currentPlayingState.isIdle) {
@@ -70,7 +90,8 @@ class FlappyDashRootComponent extends Component
   @override
   void update(double dt) {
     super.update(dt);
-    if (_dash.x >= _lastPipe.x) {
+    if (bloc.state.currentPlayingState.isPlaying &&
+        _dash.x >= _lastPipe.x) {
       _generatePipes(fromX: _pipeDistance);
       _removeLastPipes();
     }
