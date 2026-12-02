@@ -16,9 +16,7 @@ class PipePair extends PositionComponent
   Future<void> onLoad() async {
     await super.onLoad();
     addAll([
-      //bottom pipe
       Pipe(isFlipped: false, position: Vector2(0, gap / 2)),
-      //top pipe
       Pipe(isFlipped: true, position: Vector2(0, -(gap / 2))),
       HiddenCoin(position: Vector2(30, 0)),
     ]);
@@ -26,14 +24,9 @@ class PipePair extends PositionComponent
 
   @override
   void update(double dt) {
-    switch (bloc.state.currentPlayingState) {
-      case PlayingState.idle:
-      case PlayingState.paused:
-      case PlayingState.gameOver:
-        break;
-      case PlayingState.playing:
-        position.x -= speed * dt;
-        break;
+    if (bloc.state.currentPlayingState == PlayingState.playing) {
+      final frameTime = dt.clamp(0.0, 1 / 30).toDouble();
+      position.x -= speed * frameTime;
     }
     super.update(dt);
   }

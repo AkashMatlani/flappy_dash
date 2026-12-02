@@ -7,7 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/game/game_cubit.dart';
 
 class GameOverWidget extends StatelessWidget {
-  const GameOverWidget({super.key});
+  const GameOverWidget({super.key, required this.onRestart});
+
+  final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +23,7 @@ class GameOverWidget extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  const Text(
                     "GAME OVER!",
                     style: TextStyle(
                       fontSize: 48,
@@ -32,18 +34,18 @@ class GameOverWidget extends StatelessWidget {
                   ),
                   Text(
                     'Score: ${state.currentScore}',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       letterSpacing: 2,
                     ),
                   ),
-                  SizedBox(height: 24),
+                  const SizedBox(height: 24),
                   ElevatedButton(
-                    onPressed: () => context.read<GameCubit>().restartGame(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: const Text(
+                    onPressed: onRestart,
+                    child: const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Text(
                         'PLAY AGAIN!',
                         style: TextStyle(fontSize: 22, letterSpacing: 2),
                       ),
