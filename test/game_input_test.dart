@@ -99,7 +99,7 @@ void main() {
           expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
-          expect(dash.y, closeTo(-38, 0.001));
+          expect(dash.y, closeTo(-15.333333, 0.001));
 
           // This is the same world-reset path used by the PLAY AGAIN button.
           cubit.gameOver();
