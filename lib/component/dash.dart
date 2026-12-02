@@ -51,7 +51,7 @@ class Dash extends PositionComponent
 
     // A suspended browser tab can resume with a very large dt. Limiting the
     // physics step prevents the player from teleporting through the scene.
-    final frameTime = dt.clamp(0.0, 1 / 30);
+    final frameTime = dt.clamp(0.0, 1 / 30).toDouble();
     _velocity += _gravity * frameTime;
     position += _velocity * frameTime;
   }
