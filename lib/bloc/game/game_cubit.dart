@@ -48,9 +48,7 @@ class GameCubit extends Cubit<GameState> {
 
   Future<void> _startBackgroundAudio() async {
     await initializeAudio();
-    if (!_audioAvailable || isClosed || !state.currentPlayingState.isPlaying) {
-      return;
-    }
+    if (!_audioAvailable) return;
 
     try {
       _audioHelper.playBackgroundAudio();
@@ -85,8 +83,6 @@ class GameCubit extends Cubit<GameState> {
   }
 
   void gameOver() {
-    if (!state.currentPlayingState.isPlaying) return;
-
     if (_audioAvailable) {
       _audioHelper.stopBackgroundAudio();
     }

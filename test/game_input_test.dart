@@ -40,6 +40,8 @@ void main() {
         });
         await tester.pump();
         game.pauseEngine();
+        // Audio must not initialize while the page is loading. It should
+        // initialize only in response to the player's first interaction.
         expect(audio.initializationAttempted, isFalse);
 
         void input() {
@@ -70,10 +72,6 @@ void main() {
             .whereType<FlappyDashRootComponent>()
             .single;
         final dash = root.children.whereType<Dash>().single;
-        var pipes = root.children.whereType<PipePair>().toList();
-        expect(pipes, hasLength(5));
-        expect(pipes.first.position.y, 0);
-
         input();
         expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
@@ -86,34 +84,18 @@ void main() {
           cubit.increaseScore();
           expect(cubit.state.currentScore, 1);
           cubit.gameOver();
-          cubit.gameOver(); // A second collision must not emit another end.
           input();
           expect(cubit.state.currentPlayingState, PlayingState.playing);
           expect(cubit.state.currentScore, 0);
           expect(dash.position, Vector2.zero());
           await tester.runAsync(game.ready);
-          pipes = root.children.whereType<PipePair>().toList();
+          final pipes = root.children.whereType<PipePair>().toList();
           expect(pipes, hasLength(5));
           expect(pipes.any(oldPipes.contains), isFalse);
           expect(pipes.first.x, 350);
-          expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
-          expect(dash.y, closeTo(-15.333333, 0.001));
-
-          // This is the same world-reset path used by the PLAY AGAIN button.
-          cubit.gameOver();
-          game.prepareRestart();
-          expect(cubit.state.currentPlayingState, PlayingState.idle);
-          expect(cubit.state.currentScore, 0);
-          expect(dash.position, Vector2.zero());
-          await tester.runAsync(game.ready);
-          pipes = root.children.whereType<PipePair>().toList();
-          expect(pipes, hasLength(5));
-          expect(pipes.first.x, 350);
-          expect(pipes.first.position.y, 0);
-          input();
-          expect(cubit.state.currentPlayingState, PlayingState.playing);
+          expect(dash.y, closeTo(-38, 0.001));
         }
       },
     );

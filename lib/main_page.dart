@@ -42,8 +42,7 @@ class _MainPageState extends State<MainPage> {
                   child: TapToPlay(animatePrompt: widget.animatePrompt),
                 ),
               if (state.currentPlayingState.isNotGameOver) const TopScore(),
-              if (state.currentPlayingState.isGameOver)
-                GameOverWidget(onRestart: _flappyDashGame.prepareRestart),
+              if (state.currentPlayingState.isGameOver) const GameOverWidget(),
             ],
           ),
         );
