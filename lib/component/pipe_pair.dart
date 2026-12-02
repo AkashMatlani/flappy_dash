@@ -25,7 +25,7 @@ class PipePair extends PositionComponent
   @override
   void update(double dt) {
     if (bloc.state.currentPlayingState == PlayingState.playing) {
-      final frameTime = dt.clamp(0.0, 1 / 30);
+      final frameTime = dt.clamp(0.0, 1 / 30).toDouble();
       position.x -= speed * frameTime;
     }
     super.update(dt);
