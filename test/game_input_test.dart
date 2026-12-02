@@ -112,6 +112,8 @@ void main() {
           expect(pipes, hasLength(5));
           expect(pipes.first.x, 350);
           expect(pipes.first.position.y, 0);
+          input();
+          expect(cubit.state.currentPlayingState, PlayingState.playing);
         }
       },
     );
