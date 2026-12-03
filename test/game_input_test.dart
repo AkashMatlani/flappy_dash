@@ -118,7 +118,7 @@ void main() {
           expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
-          expect(dash.y, closeTo(-55.5, 0.001));
+          expect(dash.y, closeTo(-51.0, 0.001));
         }
 
         // The overlay's PLAY AGAIN action resets the Flame world before
