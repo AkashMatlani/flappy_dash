@@ -93,10 +93,17 @@ void main() {
           expect(pipes, hasLength(5));
           expect(pipes.any(oldPipes.contains), isFalse);
           expect(pipes.first.x, 350);
+          expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
           expect(dash.y, closeTo(-38, 0.001));
         }
+
+        // A missed pipe must still end the round when Dash leaves the view.
+        dash.reset();
+        dash.position.y = 490;
+        dash.update(0.1);
+        expect(cubit.state.currentPlayingState, PlayingState.gameOver);
       },
     );
   }
