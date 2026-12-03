@@ -58,7 +58,7 @@ class Dash extends PositionComponent
     // fall off-screen forever, leaving the game running with no visible player.
     final top = position.y - size.y / 2;
     final bottom = position.y + size.y / 2;
-    if (top > _halfWorldHeight || bottom < -_halfWorldHeight) {
+    if (bottom > _halfWorldHeight || top < -_halfWorldHeight) {
       bloc.gameOver();
     }
   }
