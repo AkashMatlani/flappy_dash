@@ -22,9 +22,11 @@ class Dash extends PositionComponent
       );
 
   late Sprite _dashSprite;
-  final Vector2 _gravity = Vector2(0, 1200.0);
+  // Tune the initial arc so Dash can reach the first centered pipe gap
+  // without immediately dropping below it.
+  final Vector2 _gravity = Vector2(0, 900.0);
   Vector2 _velocity = Vector2(0, 0);
-  final Vector2 _jumpForce = Vector2(0, -500);
+  final Vector2 _jumpForce = Vector2(0, -600);
 
   // The game camera uses a fixed 600 x 1000 world, centered at (0, 0).
   static const double _halfWorldHeight = 500;
