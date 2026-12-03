@@ -86,6 +86,19 @@ void main() {
         dash.update(0.1);
         expect(dash.y, lessThan(0));
 
+        // Passing a pipe awards exactly one point, without relying on an
+        // invisible coin collision or awarding points on every update.
+        firstPipe.position.x = -42;
+        firstPipe.update(0);
+        expect(cubit.state.currentScore, 1);
+        firstPipe.update(0);
+        expect(cubit.state.currentScore, 1);
+
+        // Reset before the repeated restart checks below.
+        cubit.gameOver();
+        input();
+        expect(cubit.state.currentScore, 0);
+
         for (var restart = 0; restart < 2; restart++) {
           final oldPipes = root.children.whereType<PipePair>().toList();
           dash.position.setValues(100, 200);
