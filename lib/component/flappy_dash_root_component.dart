@@ -96,9 +96,11 @@ class FlappyDashRootComponent extends Component
       _sawGameOver = false;
     }
 
-    if (bloc.state.currentPlayingState.isPlaying &&
-        _dash.x >= _lastPipe.x) {
-      _generatePipes(fromX: _pipeDistance);
+    // Keep a continuous stream of pipes ahead of the player. Waiting
+    // until the last (farthest) pipe reaches Dash leaves a long empty stretch
+    // after the first set has already passed.
+    if (bloc.state.currentPlayingState.isPlaying && _lastPipe.x <= 600) {
+      _generatePipes(fromX: _lastPipe.x + _pipeDistance);
       _removeLastPipes();
     }
     game.camera.viewfinder.zoom = 1.0;
