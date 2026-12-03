@@ -49,8 +49,22 @@ class FlappyDashRootComponent extends Component
 
   void _resetRound() {
     _dash.reset();
-    removeAll(children.whereType<PipePair>().toList());
-    _generatePipes(fromX: 350, centerFirstPipe: true);
+    final pipes = children.whereType<PipePair>().toList();
+    for (var i = 0; i < pipes.length; i++) {
+      if (i < 5) {
+        pipes[i].resetForRound(
+          position: Vector2(350 + (i * _pipeDistance), i == 0
+              ? 0.0
+              : (Random().nextDouble() * 300) - 150),
+        );
+      } else {
+        pipes[i].removeFromParent();
+      }
+    }
+    if (pipes.length < 5) {
+      _generatePipes(fromX: 350 + (pipes.length * _pipeDistance), count: 5 - pipes.length);
+    }
+    _lastPipe = children.whereType<PipePair>().last;
   }
 
   void _removeLastPipes() {
