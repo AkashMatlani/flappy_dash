@@ -107,6 +107,7 @@ void main() {
         root.update(0);
         cubit.restartGame();
         root.update(0);
+        await tester.runAsync(game.ready);
         expect(cubit.state.currentPlayingState, PlayingState.idle);
         expect(dash.position, Vector2.zero());
         final restartedPipes = root.children.whereType<PipePair>().toList();
