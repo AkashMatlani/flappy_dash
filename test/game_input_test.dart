@@ -72,6 +72,14 @@ void main() {
             .whereType<FlappyDashRootComponent>()
             .single;
         final dash = root.children.whereType<Dash>().single;
+        final firstPipe = root.children.whereType<PipePair>().first;
+        final readyDashPosition = dash.position.clone();
+        final readyPipeX = firstPipe.x;
+        dash.update(0.1);
+        firstPipe.update(0.1);
+        expect(cubit.state.currentPlayingState, PlayingState.idle);
+        expect(dash.position, readyDashPosition);
+        expect(firstPipe.x, readyPipeX);
         input();
         expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
