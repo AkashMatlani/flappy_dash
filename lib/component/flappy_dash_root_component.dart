@@ -18,23 +18,39 @@ class FlappyDashRootComponent extends Component
   late Dash _dash;
   late PipePair _lastPipe;
   static const _pipeDistance = 400.0;
+  bool _sawGameOver = false;
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
     add(DashParallaxBackground());
     add(_dash = Dash());
-    _generatePipes(fromX: 350);
+    _generatePipes(fromX: 350, centerFirstPipe: true);
   }
 
-  void _generatePipes({int count = 5, double fromX = 0.0}) {
-    for (int i = 0; i < count; i++) {
-      const area = 600;
-      final y = (Random().nextDouble() * area) - (area / 2);
+  void _generatePipes({
+    int count = 5,
+    double fromX = 0.0,
+    bool centerFirstPipe = false,
+  }) {
+    for (var i = 0; i < count; i++) {
+      // Keep the first gap reachable from the spawn point. Later gaps vary
+      // within a smaller range so they remain playable.
+      final y = centerFirstPipe && i == 0
+          ? 0.0
+          : (Random().nextDouble() * 300) - 150;
       add(
-        _lastPipe = PipePair(position: Vector2(fromX + (i * _pipeDistance), y)),
+        _lastPipe = PipePair(
+          position: Vector2(fromX + (i * _pipeDistance), y),
+        ),
       );
     }
+  }
+
+  void _resetRound() {
+    _dash.reset();
+    removeAll(children.whereType<PipePair>().toList());
+    _generatePipes(fromX: 350, centerFirstPipe: true);
   }
 
   void _removeLastPipes() {
@@ -57,9 +73,8 @@ class FlappyDashRootComponent extends Component
 
   void _checkToStart() {
     if (bloc.state.currentPlayingState == PlayingState.gameOver) {
-      _dash.reset();
-      removeAll(children.whereType<PipePair>().toList());
-      _generatePipes(fromX: 350);
+      _resetRound();
+      _sawGameOver = false;
       bloc.reset();
     }
     if (bloc.state.currentPlayingState.isIdle) {
@@ -70,7 +85,19 @@ class FlappyDashRootComponent extends Component
   @override
   void update(double dt) {
     super.update(dt);
-    if (_dash.x >= _lastPipe.x) {
+
+    // The Flutter PLAY AGAIN button changes gameOver -> idle in the cubit.
+    // Observe that transition here so the Flame world is reset as well,
+    // without coupling the overlay widget to game-world internals.
+    if (bloc.state.currentPlayingState == PlayingState.gameOver) {
+      _sawGameOver = true;
+    } else if (bloc.state.currentPlayingState.isIdle && _sawGameOver) {
+      _resetRound();
+      _sawGameOver = false;
+    }
+
+    if (bloc.state.currentPlayingState.isPlaying &&
+        _dash.x >= _lastPipe.x) {
       _generatePipes(fromX: _pipeDistance);
       _removeLastPipes();
     }
