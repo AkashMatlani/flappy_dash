@@ -16,6 +16,11 @@ class PipePair extends PositionComponent
   static const double _halfPipeWidth = 41.0;
   bool _hasScored = false;
 
+  void resetForRound({required Vector2 position}) {
+    this.position.setFrom(position);
+    _hasScored = false;
+  }
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();
