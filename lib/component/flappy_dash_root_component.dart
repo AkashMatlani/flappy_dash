@@ -63,8 +63,9 @@ class FlappyDashRootComponent extends Component
     }
     if (pipes.length < 5) {
       _generatePipes(fromX: 350 + (pipes.length * _pipeDistance), count: 5 - pipes.length);
+    } else {
+      _lastPipe = pipes[4];
     }
-    _lastPipe = children.whereType<PipePair>().last;
   }
 
   void _removeLastPipes() {
