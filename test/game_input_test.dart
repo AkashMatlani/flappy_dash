@@ -118,7 +118,13 @@ void main() {
           expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
-          expect(dash.y, closeTo(-51.0, 0.001));
+          expect(dash.y, closeTo(-61.0, 0.001));
+          // The first pipe reaches Dash's collision lane after about 1.45s.
+          // Dash must still be inside the first centred gap at that moment.
+          for (var frame = 0; frame < 81; frame++) {
+            dash.update(1 / 60);
+          }
+          expect(dash.y.abs(), lessThan(80));
         }
 
         // The overlay's PLAY AGAIN action resets the Flame world before
