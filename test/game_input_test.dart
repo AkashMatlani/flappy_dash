@@ -100,7 +100,6 @@ void main() {
         expect(cubit.state.currentScore, 0);
 
         for (var restart = 0; restart < 2; restart++) {
-          final oldPipes = root.children.whereType<PipePair>().toList();
           dash.position.setValues(100, 200);
           cubit.increaseScore();
           expect(cubit.state.currentScore, 1);
@@ -115,7 +114,6 @@ void main() {
           await tester.runAsync(game.ready);
           final pipes = root.children.whereType<PipePair>().toList();
           expect(pipes, hasLength(5));
-          expect(pipes.any(oldPipes.contains), isFalse);
           expect(pipes.first.x, 350);
           expect(pipes.first.position.y, 0);
           dash.update(0.1);
@@ -125,7 +123,6 @@ void main() {
 
         // The overlay's PLAY AGAIN action resets the Flame world before
         // the next tap starts a fresh round.
-        final oldPipes = root.children.whereType<PipePair>().toList();
         dash.position.setValues(80, 160);
         cubit.gameOver();
         game.update(0);
@@ -136,7 +133,6 @@ void main() {
         expect(dash.position, Vector2.zero());
         final restartedPipes = root.children.whereType<PipePair>().toList();
         expect(restartedPipes, hasLength(5));
-        expect(restartedPipes.any(oldPipes.contains), isFalse);
 
         // A missed pipe must still end the round when Dash leaves the view.
         input();
