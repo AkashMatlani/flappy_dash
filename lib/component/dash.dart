@@ -27,6 +27,9 @@ class Dash extends PositionComponent
   Vector2 _velocity = Vector2(0, 0);
   final Vector2 _jumpForce = Vector2(0, -500);
 
+  // The game camera uses a fixed 600 x 1000 world, centered at (0, 0).
+  static const double _halfWorldHeight = 500;
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();
@@ -50,6 +53,14 @@ class Dash extends PositionComponent
     }
     _velocity += _gravity * dt;
     position += _velocity * dt;
+
+    // Pipe collisions alone are not sufficient: a missed pipe can let Dash
+    // fall off-screen forever, leaving the game running with no visible player.
+    final top = position.y - size.y / 2;
+    final bottom = position.y + size.y / 2;
+    if (top > _halfWorldHeight || bottom < -_halfWorldHeight) {
+      bloc.gameOver();
+    }
   }
 
   @override
