@@ -5,7 +5,6 @@ import 'package:flame/components.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:flappy_dash/bloc/game/game_cubit.dart';
 import 'package:flappy_dash/bloc/game/game_state.dart';
-import 'package:flappy_dash/component/hidden_coin.dart';
 import 'package:flappy_dash/component/pipe.dart';
 import 'package:flappy_dash/flappy_dash_game.dart';
 
@@ -26,6 +25,9 @@ class Dash extends PositionComponent
   final Vector2 _gravity = Vector2(0, 1200.0);
   Vector2 _velocity = Vector2(0, 0);
   final Vector2 _jumpForce = Vector2(0, -500);
+
+  // The game camera uses a fixed 600 x 1000 world, centered at (0, 0).
+  static const double _halfWorldHeight = 500;
 
   @override
   Future<void> onLoad() async {
@@ -50,6 +52,12 @@ class Dash extends PositionComponent
     }
     _velocity += _gravity * dt;
     position += _velocity * dt;
+
+    final top = position.y - size.y / 2;
+    final bottom = position.y + size.y / 2;
+    if (bottom > _halfWorldHeight || top < -_halfWorldHeight) {
+      bloc.gameOver();
+    }
   }
 
   @override
@@ -76,10 +84,7 @@ class Dash extends PositionComponent
     if (bloc.state.currentPlayingState.isNotPlaying) {
       return;
     }
-    if (other is HiddenCoin) {
-      bloc.increaseScore();
-      other.removeFromParent();
-    } else if (other is Pipe) {
+    if (other is Pipe) {
       bloc.gameOver();
     }
   }

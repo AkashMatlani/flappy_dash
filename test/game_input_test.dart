@@ -72,14 +72,34 @@ void main() {
             .whereType<FlappyDashRootComponent>()
             .single;
         final dash = root.children.whereType<Dash>().single;
+        final firstPipe = root.children.whereType<PipePair>().first;
+        final readyDashPosition = dash.position.clone();
+        final readyPipeX = firstPipe.x;
+        dash.update(0.1);
+        firstPipe.update(0.1);
+        expect(cubit.state.currentPlayingState, PlayingState.idle);
+        expect(dash.position, readyDashPosition);
+        expect(firstPipe.x, readyPipeX);
         input();
         expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
         dash.update(0.1);
         expect(dash.y, lessThan(0));
 
+        // Passing a pipe awards exactly one point, without relying on an
+        // invisible coin collision or awarding points on every update.
+        firstPipe.position.x = -42;
+        firstPipe.update(0);
+        expect(cubit.state.currentScore, 1);
+        firstPipe.update(0);
+        expect(cubit.state.currentScore, 1);
+
+        // Reset before the repeated restart checks below.
+        cubit.gameOver();
+        input();
+        expect(cubit.state.currentScore, 0);
+
         for (var restart = 0; restart < 2; restart++) {
-          final oldPipes = root.children.whereType<PipePair>().toList();
           dash.position.setValues(100, 200);
           cubit.increaseScore();
           expect(cubit.state.currentScore, 1);
@@ -88,15 +108,38 @@ void main() {
           expect(cubit.state.currentPlayingState, PlayingState.playing);
           expect(cubit.state.currentScore, 0);
           expect(dash.position, Vector2.zero());
+          // Flame queues component removals until the next root update.
+          // Flush that lifecycle before asserting the replacement set.
+          game.update(0);
           await tester.runAsync(game.ready);
           final pipes = root.children.whereType<PipePair>().toList();
           expect(pipes, hasLength(5));
-          expect(pipes.any(oldPipes.contains), isFalse);
           expect(pipes.first.x, 350);
+          expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
           expect(dash.y, closeTo(-38, 0.001));
         }
+
+        // The overlay's PLAY AGAIN action resets the Flame world before
+        // the next tap starts a fresh round.
+        dash.position.setValues(80, 160);
+        cubit.gameOver();
+        game.update(0);
+        cubit.restartGame();
+        game.update(0);
+        await tester.runAsync(game.ready);
+        expect(cubit.state.currentPlayingState, PlayingState.idle);
+        expect(dash.position, Vector2.zero());
+        final restartedPipes = root.children.whereType<PipePair>().toList();
+        expect(restartedPipes, hasLength(5));
+
+        // A missed pipe must still end the round when Dash leaves the view.
+        input();
+        dash.reset();
+        dash.position.y = 490;
+        dash.update(0.1);
+        expect(cubit.state.currentPlayingState, PlayingState.gameOver);
       },
     );
   }
