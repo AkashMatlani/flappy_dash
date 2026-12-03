@@ -5,7 +5,6 @@ import 'package:flame/components.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:flappy_dash/bloc/game/game_cubit.dart';
 import 'package:flappy_dash/bloc/game/game_state.dart';
-import 'package:flappy_dash/component/hidden_coin.dart';
 import 'package:flappy_dash/component/pipe.dart';
 import 'package:flappy_dash/flappy_dash_game.dart';
 
@@ -54,8 +53,6 @@ class Dash extends PositionComponent
     _velocity += _gravity * dt;
     position += _velocity * dt;
 
-    // Pipe collisions alone are not sufficient: a missed pipe can let Dash
-    // fall off-screen forever, leaving the game running with no visible player.
     final top = position.y - size.y / 2;
     final bottom = position.y + size.y / 2;
     if (bottom > _halfWorldHeight || top < -_halfWorldHeight) {
@@ -87,10 +84,7 @@ class Dash extends PositionComponent
     if (bloc.state.currentPlayingState.isNotPlaying) {
       return;
     }
-    if (other is HiddenCoin) {
-      bloc.increaseScore();
-      other.removeFromParent();
-    } else if (other is Pipe) {
+    if (other is Pipe) {
       bloc.gameOver();
     }
   }
