@@ -99,7 +99,22 @@ void main() {
           expect(dash.y, closeTo(-38, 0.001));
         }
 
+        // The overlay's PLAY AGAIN action resets the Flame world before
+        // the next tap starts a fresh round.
+        final oldPipes = root.children.whereType<PipePair>().toList();
+        dash.position.setValues(80, 160);
+        cubit.gameOver();
+        root.update(0);
+        cubit.restartGame();
+        root.update(0);
+        expect(cubit.state.currentPlayingState, PlayingState.idle);
+        expect(dash.position, Vector2.zero());
+        final restartedPipes = root.children.whereType<PipePair>().toList();
+        expect(restartedPipes, hasLength(5));
+        expect(restartedPipes.any(oldPipes.contains), isFalse);
+
         // A missed pipe must still end the round when Dash leaves the view.
+        input();
         dash.reset();
         dash.position.y = 490;
         dash.update(0.1);
