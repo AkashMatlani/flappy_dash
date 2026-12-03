@@ -111,7 +111,7 @@ void main() {
           expect(dash.position, Vector2.zero());
           // Flame queues component removals until the next root update.
           // Flush that lifecycle before asserting the replacement set.
-          root.update(0);
+          game.update(0);
           await tester.runAsync(game.ready);
           final pipes = root.children.whereType<PipePair>().toList();
           expect(pipes, hasLength(5));
@@ -128,9 +128,9 @@ void main() {
         final oldPipes = root.children.whereType<PipePair>().toList();
         dash.position.setValues(80, 160);
         cubit.gameOver();
-        root.update(0);
+        game.update(0);
         cubit.restartGame();
-        root.update(0);
+        game.update(0);
         await tester.runAsync(game.ready);
         expect(cubit.state.currentPlayingState, PlayingState.idle);
         expect(dash.position, Vector2.zero());
