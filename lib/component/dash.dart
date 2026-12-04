@@ -29,10 +29,6 @@ class Dash extends PositionComponent
   // The game camera uses a fixed 600 x 1000 world, centered at (0, 0).
   static const double _halfWorldHeight = 500;
 
-  // Ignore unusually long frame gaps so a startup hitch cannot consume the
-  // first jump before the player sees it. Normal 60 FPS updates are unchanged.
-  static const double _maxPhysicsDelta = 1 / 30;
-
   @override
   Future<void> onLoad() async {
     await super.onLoad();
@@ -54,9 +50,8 @@ class Dash extends PositionComponent
     if (bloc.state.currentPlayingState.isNotPlaying) {
       return;
     }
-    final physicsDt = dt.clamp(0.0, _maxPhysicsDelta).toDouble();
-    _velocity += _gravity * physicsDt;
-    position += _velocity * physicsDt;
+    _velocity += _gravity * dt;
+    position += _velocity * dt;
 
     final top = position.y - size.y / 2;
     final bottom = position.y + size.y / 2;
