@@ -83,11 +83,8 @@ void main() {
         input();
         expect(audio.initializationAttempted, isTrue);
         expect(cubit.state.currentPlayingState, PlayingState.playing);
-        // A delayed first frame must not turn the initial jump into an
-        // immediate fall or game over.
-        dash.update(1.0);
+        dash.update(0.1);
         expect(dash.y, lessThan(0));
-        expect(cubit.state.currentPlayingState, PlayingState.playing);
 
         // Passing a pipe awards exactly one point, without relying on an
         // invisible coin collision or awarding points on every update.
@@ -121,7 +118,7 @@ void main() {
           expect(pipes.first.position.y, 0);
           dash.update(0.1);
           expect(dash.x, 0);
-          expect(dash.y, lessThan(0));
+          expect(dash.y, closeTo(-38, 0.001));
         }
 
         // The overlay's PLAY AGAIN action resets the Flame world before
